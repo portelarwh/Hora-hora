@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>OEE Vacutainer - Gestão à Vista</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --bg-soft: #0b1120;
+      --card-bg: #1e293b;
+      --card-bg-2: #223047;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --accent-blue: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.15);
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [hidden] { display: none !important; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-bottom: 4rem;
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.4rem;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .title-group .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .control-item label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    select, input[type="date"], input[type="text"], input[type="email"], input[type="number"] {
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    select { cursor: pointer; }
+
+    select:focus, input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    /* ---------- KPIs LADO A LADO ---------- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .kpi-card {
+      background: linear-gradient(180deg, var(--card-bg-2), var(--bg-soft));
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .kpi-card .label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-card .value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      line-height: 1.15;
+    }
+
+    .kpi-card .subtext {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* ---------- ABAS ---------- */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background-color: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 0.65rem 1.1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #04212e;
+    }
+
+    .tab-btn .pill {
+      background-color: rgba(0, 0, 0, 0.25);
+      border-radius: 999px;
+      padding: 0.05rem 0.45rem;
+      font-size: 0.7rem;
+    }
+
+    .tab-panel[hidden] { display: none; }
+
+    .panel-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+    }
+
+    /* ---------- TABELA ---------- */
+    .table-container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 700px;
+    }
+
+    th, td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    th {
+      background-color: rgba(0, 0, 0, 0.25);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.03em;
+      position: sticky;
+      top: 0;
+    }
+
+    .hora-tag {
+      display: inline-block;
+      margin-left: 0.35rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--yellow);
+      background-color: var(--yellow-bg);
+      border-radius: 4px;
+      padding: 0.1rem 0.35rem;
+      vertical-align: middle;
+    }
+
+    /* ---------- STATUS ---------- */
+    .acum-valor {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+
+    .acum-ok { color: var(--green); background-color: var(--green-bg); border-color: rgba(34, 197, 94, 0.4); }
+    .acum-nok { color: var(--red); background-color: var(--red-bg); border-color: rgba(239, 68, 68, 0.4); }
+
+    tr.current-hour {
+      background-color: rgba(234, 179, 8, 0.06);
+      box-shadow: inset 4px 0 0 var(--yellow);
+    }
+
+    tr.row-nok { background-color: rgba(239, 68, 68, 0.05); }
+
+    /* ---------- INPUT DE PRODUÇÃO ---------- */
+    .input-real {
+      width: 96px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+    }
+
+    .input-real.is-ok {
+      border-color: var(--green);
+      background-color: var(--green-bg);
+      color: var(--green);
+    }
+
+    .input-real.is-nok {
+      border-color: var(--red);
+      background-color: var(--red-bg);
+      color: var(--red);
+    }
+
+    .input-real.is-nok:focus {
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+      border-color: var(--red);
+    }
+
+    /* ---------- BOTÕES ---------- */
+    .btn {
+      padding: 0.7rem 1.3rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-whatsapp { background-color: #25d366; color: #04240f; }
+    .btn-copy { background-color: var(--accent-blue); color: #04212e; }
+    .btn-reset { background-color: var(--border-color); color: var(--text-main); }
+    .btn-danger { background-color: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+
+    .btn-small {
+      padding: 0.35rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      background-color: var(--bg-soft);
+      color: var(--text-muted);
+      border: 1px dashed var(--border-color);
+    }
+
+    .btn-small.has-items {
+      border-style: solid;
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background-color: var(--yellow-bg);
+    }
+
+    .actions-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .envio-hint {
+      margin-right: auto;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn-email { background-color: #6366f1; color: #f8fafc; }
+
+    /* ---------- ULTRA RESUMO ---------- */
+    .card-block {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .card-block + .card-block { margin-top: 1rem; }
+
+    .card-block h2 {
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .resumo-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .big-input {
+      width: 100%;
+      font-size: 2.2rem !important;
+      font-weight: 800;
+      text-align: center;
+      padding: 0.75rem !important;
+      letter-spacing: 0.02em;
+    }
+
+    .resumo-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .fact {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .fact .k {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .fact .v { font-size: 1.1rem; font-weight: 800; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .switch-row input { accent-color: var(--accent-blue); width: 16px; height: 16px; cursor: pointer; }
+
+    /* ---------- PARADAS ---------- */
+    .paradas-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .parada-row {
+      display: grid;
+      grid-template-columns: 150px minmax(160px, 1.2fr) 110px minmax(160px, 1.6fr) 40px;
+      gap: 0.5rem;
+      align-items: center;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.55rem;
+    }
+
+    .parada-row.sem-hora {
+      grid-template-columns: minmax(160px, 1.1fr) 110px minmax(200px, 1.9fr) 40px;
+    }
+
+    .parada-row select, .parada-row input { width: 100%; }
+
+    .icon-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--red);
+      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .icon-btn:hover { background-color: var(--red-bg); border-color: var(--red); }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .paradas-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .total-paradas { font-size: 0.85rem; color: var(--text-muted); }
+    .total-paradas strong { color: var(--text-main); }
+    .warn { color: var(--red); font-weight: 700; }
+
+    /* ---------- MODAL ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop[hidden] { display: none; }
+
+    .modal {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: min(880px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.25rem;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .modal-head h2 { font-size: 1.05rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--card-bg);
+      border: 1px solid var(--accent-blue);
+      color: var(--text-main);
+      padding: 0.7rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 60;
+    }
+
+    .toast[hidden] { display: none; }
+
+    /* ---------- RESPONSIVO ---------- */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .resumo-grid { grid-template-columns: 1fr; }
+      .resumo-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .parada-row, .parada-row.sem-hora { grid-template-columns: 1fr 1fr; }
+      .parada-row .icon-btn { justify-self: end; }
+    }
+
+    @media (max-width: 640px) {
+      .header-top { flex-direction: column; align-items: stretch; }
+      .controls-group { width: 100%; }
+      .control-item { flex: 1; }
+      .actions-bar .btn { flex: 1; }
+      .resumo-facts { grid-template-columns: 1fr; }
+      .parada-row, .parada-row.sem-hora { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>🧪 OEE Vacutainer</h1>
+        <div class="subtitle" id="subtitle">Gestão à vista da linha</div>
+      </div>
+      <div class="controls-group">
+        <div class="control-item">
+          <label for="select-tubo">Tubo</label>
+          <select id="select-tubo">
+            <option value="SST">SST (72/h · Meta 70,9%)</option>
+            <option value="EDTA">EDTA (90/h · Meta 72,9%)</option>
+          </select>
+        </div>
+        <div class="control-item">
+          <label for="select-turno">Turno</label>
+          <select id="select-turno">
+            <option value="1">Turno 1 (06:00 - 14:30)</option>
+            <option value="2">Turno 2 (14:30 - 22:47)</option>
+          </select>
+        </div>
+        <div class="control-item">
+          <label for="input-data">Data</label>
+          <input type="date" id="input-data">
+        </div>
+        <div class="control-item">
+          <label for="select-envio">Envio</label>
+          <select id="select-envio">
+            <option value="auto">Automático (aparelho)</option>
+            <option value="email">📧 E-mail (desktop)</option>
+            <option value="whatsapp">💬 WhatsApp (celular)</option>
+          </select>
+        </div>
+        <div class="control-item" id="wrap-email" hidden>
+          <label for="input-email">Destinatário</label>
+          <input type="email" id="input-email" placeholder="gestao@empresa.com" style="min-width:200px;">
+        </div>
+      </div>
+    </div>
+
+    <!-- CARDS KPI LADO A LADO -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="label">Produção Total</span>
+        <span class="value" id="kpi-producao">0</span>
+        <span class="subtext" id="kpi-producao-sub">peças produzidas</span>
+      </div>
+      <div class="kpi-card">
+        <span class="label">Saldo da Meta</span>
+        <span class="value" id="kpi-saldo">0</span>
+        <span class="subtext" id="kpi-saldo-sub">para atingir a meta</span>
+      </div>
+      <div class="kpi-card">
+        <span class="label">OEE Proporcional</span>
+        <span class="value" id="kpi-oee">0,0%</span>
+        <span class="subtext" id="kpi-oee-meta">Meta: 70,9%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="label">Tempo Parado</span>
+        <span class="value" id="kpi-parada">0 min</span>
+        <span class="subtext" id="kpi-parada-sub">nenhuma parada registrada</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ ABAS ============ -->
+  <nav class="tabs" role="tablist" aria-label="Modos de apontamento">
+    <button class="tab-btn" role="tab" id="tab-btn-detalhado" data-tab="detalhado"
+            aria-selected="true" aria-controls="panel-detalhado">📋 Hora a Hora</button>
+    <button class="tab-btn" role="tab" id="tab-btn-resumo" data-tab="resumo"
+            aria-selected="false" aria-controls="panel-resumo">⚡ Ultra Resumo</button>
+    <button class="tab-btn" role="tab" id="tab-btn-paradas" data-tab="paradas"
+            aria-selected="false" aria-controls="panel-paradas">
+      🛠 Paradas <span class="pill" id="tab-paradas-count">0</span>
+    </button>
+  </nav>
+
+  <!-- ---- ABA 1: HORA A HORA ---- -->
+  <section class="tab-panel" id="panel-detalhado" role="tabpanel" aria-labelledby="tab-btn-detalhado">
+    <p class="panel-hint">
+      Lance a produção de cada faixa. O campo fica <strong style="color:var(--red)">vermelho</strong> assim que o valor
+      ficar abaixo do plano e <strong style="color:var(--green)">verde</strong> quando bater a meta.
+      Use o botão de paradas para registrar quantas ocorrências forem necessárias na mesma hora.
+    </p>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Plano (Meta)</th>
+            <th>Realizado</th>
+            <th>Acum. Real</th>
+            <th>Acum. Plano</th>
+            <th>Paradas da Hora</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ---- ABA 2: ULTRA RESUMO ---- -->
+  <section class="tab-panel" id="panel-resumo" role="tabpanel" aria-labelledby="tab-btn-resumo" hidden>
+    <p class="panel-hint">
+      Modo rápido: informe apenas <strong>quanto o turno produziu</strong>. As paradas continuam sendo registradas
+      abaixo e entram no relatório normalmente.
+    </p>
+
+    <div class="card-block">
+      <div class="resumo-grid">
+        <div>
+          <label class="label" for="input-total-resumo"
+                 style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.03em;color:var(--text-muted);font-weight:700;">
+            Produção do turno (peças)
+          </label>
+          <input type="number" min="0" inputmode="numeric" id="input-total-resumo"
+                 class="big-input input-real" placeholder="0" style="margin-top:0.4rem;">
+          <div class="switch-row">
+            <input type="checkbox" id="check-ate-agora">
+            <label for="check-ate-agora">Comparar só com o tempo já decorrido do turno</label>
+          </div>
+        </div>
+        <div class="resumo-facts">
+          <div class="fact"><div class="k">Meta do período</div><div class="v" id="res-meta">0</div></div>
+          <div class="fact"><div class="k">Saldo</div><div class="v" id="res-saldo">0</div></div>
+          <div class="fact"><div class="k">OEE</div><div class="v" id="res-oee">0,0%</div></div>
+          <div class="fact"><div class="k">Período considerado</div><div class="v" id="res-periodo">0 min</div></div>
+          <div class="fact"><div class="k">Tempo parado</div><div class="v" id="res-parada">0 min</div></div>
+          <div class="fact"><div class="k">Perda estimada</div><div class="v" id="res-perda">0 pçs</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-block">
+      <h2>🛠 Paradas do turno</h2>
+      <p class="panel-hint">Adicione quantas paradas forem necessárias. Você pode vincular cada uma a uma faixa de horário ou deixar como parada geral.</p>
+      <div class="paradas-list" id="lista-paradas-resumo"></div>
+      <div class="paradas-footer">
+        <span class="total-paradas" id="total-paradas-resumo"></span>
+        <button class="btn btn-copy" data-add-parada="resumo">➕ Adicionar parada</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---- ABA 3: PARADAS ---- -->
+  <section class="tab-panel" id="panel-paradas" role="tabpanel" aria-labelledby="tab-btn-paradas" hidden>
+    <p class="panel-hint">Todas as paradas do turno, independente de terem sido lançadas no modo hora a hora ou no ultra resumo.</p>
+    <div class="card-block">
+      <div class="paradas-list" id="lista-paradas-geral"></div>
+      <div class="paradas-footer">
+        <span class="total-paradas" id="total-paradas-geral"></span>
+        <button class="btn btn-copy" data-add-parada="geral">➕ Adicionar parada</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AÇÕES ============ -->
+  <div class="actions-bar">
+    <span class="envio-hint" id="envio-hint"></span>
+    <button class="btn btn-reset" id="btn-limpar">🔄 Limpar Turno</button>
+    <button class="btn btn-copy" id="btn-copiar">📋 Copiar Relatório</button>
+    <button class="btn btn-whatsapp" id="btn-enviar">🏁 Encerrar Turno</button>
+  </div>
+
+  <!-- ============ MODAL DE PARADAS DA HORA ============ -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-head">
+        <h2 id="modal-titulo">Paradas</h2>
+        <button class="icon-btn" id="modal-fechar" aria-label="Fechar">✕</button>
+      </div>
+      <p class="panel-hint" id="modal-hint"></p>
+      <div class="paradas-list" id="lista-paradas-modal"></div>
+      <div class="paradas-footer">
+        <span class="total-paradas" id="total-paradas-modal"></span>
+        <div style="display:flex;gap:0.5rem;">
+          <button class="btn btn-copy" data-add-parada="modal">➕ Adicionar parada</button>
+          <button class="btn btn-reset" id="modal-concluir">✔ Concluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       CONFIGURAÇÕES
+       ========================================================= */
+    const SPECS = {
+      SST:  { nominalHora: 72, metaOEE: 0.709 },
+      EDTA: { nominalHora: 90, metaOEE: 0.729 }
+    };
+
+    // O turno 2 começa com um bloco de 30 min (14:30-15:00) e segue em horas cheias.
+    const TURNOS = {
+      "1": { nome: "Turno 1", inicio: "06:00", fim: "14:30", primeiroBloco: 60 },
+      "2": { nome: "Turno 2", inicio: "14:30", fim: "22:47", primeiroBloco: 30 }
+    };
+
+    const MOTIVOS_PARADA = [
+      "Quebra Mecânica",
+      "Falha Elétrica/Automação",
+      "Ajuste / Regulagem",
+      "Troca de Lote / Setup",
+      "Falta de Insumo / Material",
+      "Aguardando Qualidade",
+      "Queda de Ritmo Operacional",
+      "Manutenção Preventiva",
+      "Limpeza / 5S",
+      "Outros"
+    ];
+
+    const STORAGE_KEY = "oee_vacutainer_v2";
+
+    /* =========================================================
+       HELPERS
+       ========================================================= */
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const num = (v) => (v === "" || v === null || v === undefined || isNaN(Number(v)) ? 0 : Number(v));
+    const fmtNum = (v) => v.toLocaleString("pt-BR");
+    const fmtPct = (v) => `${v.toFixed(1).replace(".", ",")}%`;
+    const preenchido = (v) => v !== "" && v !== null && v !== undefined;
+
+    const paraMinutos = (hhmm) => {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    };
+
+    const paraHora = (min) => {
+      const h = Math.floor(min / 60) % 24;
+      const m = min % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    };
+
+    const hojeISO = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const dataBR = (iso) => {
+      if (!iso) return new Date().toLocaleDateString("pt-BR");
+      const [a, m, d] = iso.split("-");
+      return `${d}/${m}/${a}`;
+    };
+
+    /**
+     * Gera os blocos de apontamento do turno: primeiro bloco com a duração
+     * configurada, depois horas cheias, e o resto sobra no último bloco.
+     */
+    function gerarBlocos(turnoKey) {
+      const t = TURNOS[turnoKey];
+      const inicio = paraMinutos(t.inicio);
+      const fim = paraMinutos(t.fim);
+      const blocos = [];
+      let cursor = inicio;
+      let duracao = t.primeiroBloco;
+
+      while (cursor < fim) {
+        const proximo = Math.min(cursor + duracao, fim);
+        blocos.push({
+          inicio: cursor,
+          fim: proximo,
+          min: proximo - cursor,
+          label: `${paraHora(cursor)} - ${paraHora(proximo)}`
+        });
+        cursor = proximo;
+        duracao = 60;
+      }
+      return blocos;
+    }
+
+    /* =========================================================
+       ESTADO
+       ========================================================= */
+    const turnoVazio = () => ({ horas: {}, total: "", paradas: [] });
+
+    function estadoInicial() {
+      return {
+        tubo: "SST",
+        turno: "1",
+        data: hojeISO(),
+        aba: "detalhado",
+        modo: "detalhado",     // detalhado | resumo (define os KPIs e o relatório)
+        ateAgora: false,
+        envio: "auto",         // auto | email | whatsapp
+        email: "",             // destinatário padrão do relatório por e-mail
+        turnos: { "1": turnoVazio(), "2": turnoVazio() }
+      };
+    }
+
+    let state = estadoInicial();
+    let blocos = [];
+    let refs = [];          // referências de DOM por linha da tabela
+    let modalHoraIdx = null;
+    let seqParada = 1;
+    let toastTimer = null;
+
+    const dadosTurno = () => state.turnos[state.turno];
+    const spec = () => SPECS[state.tubo];
+
+    /* =========================================================
+       PERSISTÊNCIA
+       ========================================================= */
+    function salvar() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Não foi possível salvar no LocalStorage", e);
+      }
+    }
+
+    function carregar() {
+      let bruto;
+      try {
+        bruto = localStorage.getItem(STORAGE_KEY);
+      } catch (e) {
+        return;
+      }
+      if (!bruto) return;
+
+      try {
+        const salvo = JSON.parse(bruto);
+        state = Object.assign(estadoInicial(), salvo);
+        state.turnos = Object.assign({ "1": turnoVazio(), "2": turnoVazio() }, salvo.turnos || {});
+        ["1", "2"].forEach((k) => {
+          state.turnos[k] = Object.assign(turnoVazio(), state.turnos[k]);
+          state.turnos[k].paradas = (state.turnos[k].paradas || []).map((p) => ({
+            id: p.id || seqParada++,
+            horaIdx: p.horaIdx === undefined ? null : p.horaIdx,
+            motivo: p.motivo || MOTIVOS_PARADA[0],
+            min: p.min === undefined ? "" : p.min,
+            obs: p.obs || ""
+          }));
+        });
+        seqParada = 1 + Math.max(0, ...["1", "2"].flatMap((k) => state.turnos[k].paradas.map((p) => p.id)));
+      } catch (e) {
+        console.error("Erro ao carregar dados salvos", e);
+        state = estadoInicial();
+      }
+    }
+
+    /* =========================================================
+       CÁLCULOS
+       ========================================================= */
+    function planoDoBloco(bloco) {
+      const capNominal = (spec().nominalHora / 60) * bloco.min;
+      return { capNominal, plano: Math.round(capNominal * spec().metaOEE) };
+    }
+
+    function minutosDecorridos() {
+      const t = TURNOS[state.turno];
+      const inicio = paraMinutos(t.inicio);
+      const fim = paraMinutos(t.fim);
+      const agora = new Date();
+      const agoraMin = agora.getHours() * 60 + agora.getMinutes();
+      if (state.data !== hojeISO()) return fim - inicio;   // turno de outro dia = período completo
+      return Math.max(0, Math.min(agoraMin, fim) - inicio);
+    }
+
+    function calcularParadas() {
+      const paradas = dadosTurno().paradas;
+      const minutos = paradas.reduce((acc, p) => acc + num(p.min), 0);
+      const perda = Math.round((spec().nominalHora / 60) * minutos * spec().metaOEE);
+      return { paradas, minutos, perda, qtd: paradas.length };
+    }
+
+    function calcularDetalhado() {
+      const horas = dadosTurno().horas;
+      let acumReal = 0, acumPlano = 0;
+      let produzido = 0, planoDecorrido = 0, capDecorrida = 0, minutosDecorridosLancados = 0;
+
+      const linhas = blocos.map((bloco, idx) => {
+        const { capNominal, plano } = planoDoBloco(bloco);
+        acumPlano += plano;
+
+        const valor = horas[idx];
+        const temValor = preenchido(valor);
+        const real = temValor ? num(valor) : 0;
+
+        if (temValor) {
+          acumReal += real;
+          produzido += real;
+          planoDecorrido += plano;
+          capDecorrida += capNominal;
+          minutosDecorridosLancados += bloco.min;
+        }
+
+        return {
+          bloco, idx, plano, capNominal, real, temValor,
+          okHora: temValor && real >= plano,
+          acumReal, acumPlano,
+          okAcum: temValor && acumReal >= acumPlano
+        };
+      });
+
+      return {
+        linhas,
+        produzido,
+        plano: planoDecorrido,
+        capNominal: capDecorrida,
+        minutos: minutosDecorridosLancados,
+        planoTurno: acumPlano
+      };
+    }
+
+    function calcularResumo() {
+      const t = TURNOS[state.turno];
+      const duracaoTotal = paraMinutos(t.fim) - paraMinutos(t.inicio);
+      const minutos = state.ateAgora ? minutosDecorridos() : duracaoTotal;
+      const capNominal = (spec().nominalHora / 60) * minutos;
+      const produzido = num(dadosTurno().total);
+      const capTurno = (spec().nominalHora / 60) * duracaoTotal;
+
+      return {
+        produzido,
+        plano: Math.round(capNominal * spec().metaOEE),
+        capNominal,
+        minutos,
+        duracaoTotal,
+        planoTurno: Math.round(capTurno * spec().metaOEE)
+      };
+    }
+
+    const calcularAtual = () => (state.modo === "resumo" ? calcularResumo() : calcularDetalhado());
+
+    /* =========================================================
+       RENDER — ESTRUTURA DA TABELA
+       ========================================================= */
+    function montarTabela() {
+      blocos = gerarBlocos(state.turno);
+      const tbody = $("#table-body");
+      tbody.innerHTML = "";
+      refs = [];
+
+      blocos.forEach((bloco, idx) => {
+        const tr = document.createElement("tr");
+
+        const tdHora = document.createElement("td");
+        tdHora.innerHTML = `<strong>${bloco.label}</strong>` +
+          (bloco.min !== 60 ? `<span class="hora-tag">${bloco.min} min</span>` : "");
+
+        const tdPlano = document.createElement("td");
+
+        const tdReal = document.createElement("td");
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.inputMode = "numeric";
+        input.className = "input-real";
+        input.placeholder = "0";
+        input.setAttribute("aria-label", `Produção realizada ${bloco.label}`);
+        input.addEventListener("input", () => {
+          dadosTurno().horas[idx] = input.value === "" ? "" : String(Math.max(0, parseInt(input.value, 10) || 0));
+          salvar();
+          atualizarCalculos();
+        });
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") {
+            const proximo = refs[idx + 1];
+            if (proximo) proximo.input.focus();
+            else input.blur();
+          }
+        });
+        tdReal.appendChild(input);
+
+        const tdAcumReal = document.createElement("td");
+        const tdAcumPlano = document.createElement("td");
+
+        const tdParadas = document.createElement("td");
+        const btnParadas = document.createElement("button");
+        btnParadas.className = "btn-small";
+        btnParadas.addEventListener("click", () => abrirModalParadas(idx));
+        tdParadas.appendChild(btnParadas);
+
+        [tdHora, tdPlano, tdReal, tdAcumReal, tdAcumPlano, tdParadas]
+          .forEach((td) => tr.appendChild(td));
+        tbody.appendChild(tr);
+
+        refs.push({ tr, input, tdPlano, tdAcumReal, tdAcumPlano, btnParadas });
+      });
+    }
+
+    function blocoAtualIdx() {
+      if (state.data !== hojeISO()) return -1;
+      const agora = new Date();
+      const agoraMin = agora.getHours() * 60 + agora.getMinutes();
+      return blocos.findIndex((b) => agoraMin >= b.inicio && agoraMin < b.fim);
+    }
+
+    function pintarTabela(dados) {
+      const atual = blocoAtualIdx();
+      const paradas = dadosTurno().paradas;
+
+      dados.linhas.forEach((l, idx) => {
+        const r = refs[idx];
+        if (!r) return;
+
+        r.tdPlano.innerHTML = `<strong>${l.plano}</strong> pçs`;
+
+        const valor = dadosTurno().horas[idx];
+        if (document.activeElement !== r.input) r.input.value = preenchido(valor) ? valor : "";
+
+        r.input.classList.toggle("is-ok", l.temValor && l.okHora);
+        r.input.classList.toggle("is-nok", l.temValor && !l.okHora);
+
+        r.tdAcumReal.innerHTML = l.temValor
+          ? `<span class="acum-valor ${l.okAcum ? "acum-ok" : "acum-nok"}">${fmtNum(l.acumReal)}</span>`
+          : "-";
+        r.tdAcumPlano.textContent = fmtNum(l.acumPlano);
+
+        const daHora = paradas.filter((p) => p.horaIdx === idx);
+        const minParada = daHora.reduce((acc, p) => acc + num(p.min), 0);
+        r.btnParadas.textContent = daHora.length
+          ? `🛠 ${daHora.length} parada${daHora.length > 1 ? "s" : ""} · ${minParada} min`
+          : "➕ Registrar parada";
+        r.btnParadas.classList.toggle("has-items", daHora.length > 0);
+
+        r.tr.classList.toggle("current-hour", idx === atual);
+        r.tr.classList.toggle("row-nok", l.temValor && !l.okHora);
+      });
+    }
+
+    /* =========================================================
+       RENDER — PARADAS
+       ========================================================= */
+    function criarLinhaParada(parada, opcoes) {
+      const row = document.createElement("div");
+      row.className = opcoes.esconderHora ? "parada-row sem-hora" : "parada-row";
+
+      // Faixa de horário (oculta no modal — já é a hora do contexto)
+      if (!opcoes.esconderHora) {
+        const selHora = document.createElement("select");
+        const optGeral = new Option("Turno todo", "");
+        selHora.appendChild(optGeral);
+        blocos.forEach((b, i) => selHora.appendChild(new Option(b.label, String(i))));
+        selHora.value = parada.horaIdx === null || parada.horaIdx === undefined ? "" : String(parada.horaIdx);
+        selHora.addEventListener("change", () => {
+          parada.horaIdx = selHora.value === "" ? null : Number(selHora.value);
+          salvar();
+          atualizarCalculos();
+        });
+        row.appendChild(selHora);
+      }
+
+      const selMotivo = document.createElement("select");
+      MOTIVOS_PARADA.forEach((m) => selMotivo.appendChild(new Option(m, m)));
+      selMotivo.value = MOTIVOS_PARADA.includes(parada.motivo) ? parada.motivo : MOTIVOS_PARADA[0];
+      parada.motivo = selMotivo.value;
+      selMotivo.setAttribute("aria-label", "Motivo da parada");
+      selMotivo.addEventListener("change", () => {
+        parada.motivo = selMotivo.value;
+        salvar();
+        atualizarCalculos();
+      });
+
+      const inpMin = document.createElement("input");
+      inpMin.type = "number";
+      inpMin.min = "0";
+      inpMin.inputMode = "numeric";
+      inpMin.placeholder = "min";
+      inpMin.value = parada.min === "" ? "" : parada.min;
+      inpMin.setAttribute("aria-label", "Duração da parada em minutos");
+      inpMin.addEventListener("input", () => {
+        parada.min = inpMin.value === "" ? "" : String(Math.max(0, parseInt(inpMin.value, 10) || 0));
+        salvar();
+        atualizarCalculos();
+      });
+
+      const inpObs = document.createElement("input");
+      inpObs.type = "text";
+      inpObs.placeholder = "Observação (opcional)";
+      inpObs.value = parada.obs || "";
+      inpObs.setAttribute("aria-label", "Observação da parada");
+      inpObs.addEventListener("input", () => {
+        parada.obs = inpObs.value;
+        salvar();
+      });
+
+      const btnRemover = document.createElement("button");
+      btnRemover.className = "icon-btn";
+      btnRemover.textContent = "🗑";
+      btnRemover.title = "Remover parada";
+      btnRemover.setAttribute("aria-label", "Remover parada");
+      btnRemover.addEventListener("click", () => {
+        const lista = dadosTurno().paradas;
+        const i = lista.findIndex((p) => p.id === parada.id);
+        if (i > -1) lista.splice(i, 1);
+        salvar();
+        atualizarTudo();
+      });
+
+      [selMotivo, inpMin, inpObs, btnRemover].forEach((el) => row.appendChild(el));
+      return row;
+    }
+
+    function renderListaParadas(container, lista, opcoes) {
+      container.innerHTML = "";
+      if (!lista.length) {
+        const vazio = document.createElement("div");
+        vazio.className = "empty-state";
+        vazio.textContent = opcoes.textoVazio;
+        container.appendChild(vazio);
+        return;
+      }
+      lista.forEach((p) => container.appendChild(criarLinhaParada(p, opcoes)));
+    }
+
+    function adicionarParada(horaIdx) {
+      const nova = {
+        id: seqParada++,
+        horaIdx: horaIdx === undefined ? null : horaIdx,
+        motivo: MOTIVOS_PARADA[0],
+        min: "",
+        obs: ""
+      };
+      dadosTurno().paradas.push(nova);
+      salvar();
+      atualizarTudo();
+      return nova;
+    }
+
+    function textoTotalParadas(lista, limiteMin) {
+      const min = lista.reduce((acc, p) => acc + num(p.min), 0);
+      const perda = Math.round((spec().nominalHora / 60) * min * spec().metaOEE);
+      let txt = `<strong>${lista.length}</strong> parada(s) · <strong>${min} min</strong> · perda estimada <strong>${perda} pçs</strong>`;
+      if (limiteMin && min > limiteMin) {
+        txt += ` <span class="warn">⚠ acima dos ${limiteMin} min da faixa</span>`;
+      }
+      return txt;
+    }
+
+    function atualizarTotaisParadas() {
+      const todas = dadosTurno().paradas;
+      $("#total-paradas-resumo").innerHTML = textoTotalParadas(todas);
+      $("#total-paradas-geral").innerHTML = textoTotalParadas(todas);
+      $("#tab-paradas-count").textContent = String(todas.length);
+
+      if (modalHoraIdx !== null && blocos[modalHoraIdx]) {
+        const daHora = todas.filter((p) => p.horaIdx === modalHoraIdx);
+        $("#total-paradas-modal").innerHTML = textoTotalParadas(daHora, blocos[modalHoraIdx].min);
+      }
+    }
+
+    function renderParadas() {
+      const todas = dadosTurno().paradas;
+      const opcoes = { textoVazio: "Nenhuma parada registrada neste turno." };
+
+      renderListaParadas($("#lista-paradas-resumo"), todas, opcoes);
+      renderListaParadas($("#lista-paradas-geral"), todas, opcoes);
+      atualizarTotaisParadas();
+
+      if (modalHoraIdx !== null) renderModalParadas();
+    }
+
+    /* =========================================================
+       MODAL
+       ========================================================= */
+    function abrirModalParadas(idx) {
+      modalHoraIdx = idx;
+      const bloco = blocos[idx];
+      $("#modal-titulo").textContent = `🛠 Paradas · ${bloco.label}`;
+      $("#modal-hint").textContent = `Faixa de ${bloco.min} minutos. Registre quantas paradas forem necessárias nesta hora.`;
+      $("#modal-backdrop").hidden = false;
+      renderModalParadas();
+    }
+
+    function fecharModal() {
+      modalHoraIdx = null;
+      $("#modal-backdrop").hidden = true;
+      atualizarTudo();
+    }
+
+    function renderModalParadas() {
+      if (modalHoraIdx === null) return;
+      const bloco = blocos[modalHoraIdx];
+      const lista = dadosTurno().paradas.filter((p) => p.horaIdx === modalHoraIdx);
+      renderListaParadas($("#lista-paradas-modal"), lista, {
+        esconderHora: true,
+        textoVazio: "Nenhuma parada nesta hora. Clique em “Adicionar parada”."
+      });
+      $("#total-paradas-modal").innerHTML = textoTotalParadas(lista, bloco.min);
+    }
+
+    /* =========================================================
+       KPIs
+       ========================================================= */
+    function atualizarKPIs(dados, semDados) {
+      const par = calcularParadas();
+
+      $("#kpi-producao").textContent = fmtNum(dados.produzido);
+      $("#kpi-producao-sub").textContent = state.modo === "resumo"
+        ? "lançamento único (ultra resumo)"
+        : `${dados.minutos} min apontados`;
+
+      const saldo = dados.produzido - dados.plano;
+      const elSaldo = $("#kpi-saldo");
+      elSaldo.textContent = semDados ? "—" : (saldo >= 0 ? `+${fmtNum(saldo)}` : fmtNum(saldo));
+      elSaldo.style.color = semDados ? "var(--text-muted)" : (saldo >= 0 ? "var(--green)" : "var(--red)");
+      $("#kpi-saldo-sub").textContent = semDados
+        ? `meta do período: ${fmtNum(dados.plano)} pçs`
+        : (saldo >= 0 ? "acima da meta do período" : "para atingir a meta do período");
+
+      const oee = dados.capNominal > 0 ? (dados.produzido / dados.capNominal) * 100 : 0;
+      const elOee = $("#kpi-oee");
+      elOee.textContent = semDados ? "—" : fmtPct(oee);
+      elOee.style.color = semDados
+        ? "var(--text-muted)"
+        : (oee >= spec().metaOEE * 100 ? "var(--green)" : "var(--red)");
+      $("#kpi-oee-meta").textContent = `Meta: ${fmtPct(spec().metaOEE * 100)}`;
+
+      $("#kpi-parada").textContent = `${par.minutos} min`;
+      $("#kpi-parada-sub").textContent = par.qtd === 0
+        ? "nenhuma parada registrada"
+        : `${par.qtd} parada(s) · ~${par.perda} pçs perdidas`;
+    }
+
+    function atualizarPainelResumo() {
+      const r = calcularResumo();
+      const par = calcularParadas();
+      const input = $("#input-total-resumo");
+
+      if (document.activeElement !== input) input.value = dadosTurno().total;
+      const temValor = preenchido(dadosTurno().total);
+      input.classList.toggle("is-ok", temValor && r.produzido >= r.plano);
+      input.classList.toggle("is-nok", temValor && r.produzido < r.plano);
+
+      const saldo = r.produzido - r.plano;
+      const oee = r.capNominal > 0 ? (r.produzido / r.capNominal) * 100 : 0;
+
+      $("#res-meta").textContent = `${fmtNum(r.plano)} pçs`;
+      const elSaldo = $("#res-saldo");
+      elSaldo.textContent = temValor ? (saldo >= 0 ? `+${fmtNum(saldo)}` : fmtNum(saldo)) : "—";
+      elSaldo.style.color = temValor ? (saldo >= 0 ? "var(--green)" : "var(--red)") : "var(--text-muted)";
+      const elOee = $("#res-oee");
+      elOee.textContent = temValor ? fmtPct(oee) : "—";
+      elOee.style.color = temValor
+        ? (oee >= spec().metaOEE * 100 ? "var(--green)" : "var(--red)")
+        : "var(--text-muted)";
+      $("#res-periodo").textContent = `${r.minutos} min`;
+      $("#res-parada").textContent = `${par.minutos} min`;
+      $("#res-perda").textContent = `${par.perda} pçs`;
+      $("#check-ate-agora").checked = state.ateAgora;
+    }
+
+    /* =========================================================
+       ATUALIZAÇÃO GERAL
+       ========================================================= */
+    function atualizarCalculos() {
+      const detalhado = calcularDetalhado();
+      pintarTabela(detalhado);
+      atualizarTotaisParadas();
+      atualizarPainelResumo();
+
+      if (state.modo === "resumo") {
+        atualizarKPIs(calcularResumo(), !preenchido(dadosTurno().total));
+      } else {
+        atualizarKPIs(detalhado, detalhado.minutos === 0);
+      }
+    }
+
+    function atualizarTudo() {
+      renderParadas();
+      atualizarCalculos();
+      const t = TURNOS[state.turno];
+      $("#subtitle").textContent =
+        `${t.nome} · ${t.inicio} às ${t.fim} · ${state.tubo} · ${spec().nominalHora} pçs/h nominal`;
+    }
+
+    function trocarAba(aba) {
+      state.aba = aba;
+      if (aba === "detalhado" || aba === "resumo") state.modo = aba;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.tab === aba));
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.hidden = p.id !== `panel-${aba}`;
+      });
+      salvar();
+      atualizarTudo();
+    }
+
+    /* =========================================================
+       RELATÓRIO
+       ========================================================= */
+    function ehCelular() {
+      const ua = navigator.userAgent || "";
+      const uaMobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(ua);
+      const telaPequena = window.matchMedia("(max-width: 820px)").matches;
+      return uaMobile || telaPequena;
+    }
+
+    // Desktop gera e-mail, celular gera a mensagem de WhatsApp.
+    function canalEnvio() {
+      if (state.envio === "email" || state.envio === "whatsapp") return state.envio;
+      return ehCelular() ? "whatsapp" : "email";
+    }
+
+    function montarRelatorio(formato) {
+      const wpp = formato === "whatsapp";
+      const b = (txt) => (wpp ? `*${txt}*` : txt);            // negrito só no WhatsApp
+      const i = (txt) => (wpp ? `_${txt}_` : txt);            // itálico só no WhatsApp
+      const sep = wpp ? "-----------------------------------------" : "".padEnd(52, "-");
+      const item = wpp ? "• " : "  - ";
+
+      const t = TURNOS[state.turno];
+      const par = calcularParadas();
+      const linhas = [];
+
+      const cab = (dados) => {
+        const oee = dados.capNominal > 0 ? (dados.produzido / dados.capNominal) * 100 : 0;
+        const diff = dados.produzido - dados.plano;
+        const statusMeta = diff >= 0
+          ? `✅ META ATINGIDA (+${fmtNum(diff)} pçs)`
+          : `⚠️ ABAIXO DA META (${fmtNum(diff)} pçs)`;
+
+        linhas.push(`📊 ${b("RELATÓRIO DE PRODUTIVIDADE")}`);
+        linhas.push(sep);
+        linhas.push(`🏭 ${b("Linha:")} Vacutainer`);
+        linhas.push(`🧪 ${b("Produto:")} ${state.tubo}`);
+        linhas.push(`⏰ ${b("Turno:")} ${t.nome} (${t.inicio} - ${t.fim})`);
+        linhas.push(`📅 ${b("Data:")} ${dataBR(state.data)}`);
+        linhas.push(sep);
+        linhas.push(`🎯 ${b("Meta do período:")} ${fmtNum(dados.plano)} peças`);
+        linhas.push(`📦 ${b("Produção total:")} ${fmtNum(dados.produzido)} peças`);
+        linhas.push(`📈 ${b("OEE:")} ${fmtPct(oee)} (Meta: ${fmtPct(spec().metaOEE * 100)})`);
+        linhas.push(`📌 ${b("Status:")} ${statusMeta}`);
+        linhas.push(sep);
+      };
+
+      if (state.modo === "resumo") {
+        const r = calcularResumo();
+        cab(r);
+        linhas.push(`🧮 ${b("Modo:")} Ultra resumo (${r.minutos} min considerados)`);
+      } else {
+        const d = calcularDetalhado();
+        cab(d);
+
+        // No e-mail vai a planilha hora a hora completa; no WhatsApp, só os desvios.
+        if (!wpp) {
+          linhas.push("🕐 APONTAMENTO HORA A HORA");
+          linhas.push("  Faixa           Plano   Real   Acum.Real  Acum.Plano");
+          d.linhas.forEach((l) => {
+            const real = l.temValor ? String(l.real) : "-";
+            const acum = l.temValor ? String(l.acumReal) : "-";
+            const marca = l.temValor ? (l.okHora ? "✔" : "✖") : " ";
+            linhas.push(
+              `  ${marca} ${l.bloco.label.padEnd(15)} ${String(l.plano).padStart(4)}` +
+              ` ${real.padStart(6)} ${acum.padStart(10)} ${String(l.acumPlano).padStart(11)}`
+            );
+          });
+          linhas.push(sep);
+        }
+
+        const desvios = d.linhas
+          .filter((l) => l.temValor && !l.okHora)
+          .map((l) => {
+            const daHora = par.paradas.filter((p) => p.horaIdx === l.idx);
+            const motivos = daHora.length
+              ? daHora.map((p) => `${p.motivo}${num(p.min) ? ` ${num(p.min)}min` : ""}`).join(", ")
+              : "Não informado";
+            return `${item}${b(`${l.bloco.label}:`)} ${fmtNum(l.real)} pçs (meta ${l.plano}) - ${i(motivos)}`;
+          });
+
+        if (desvios.length) {
+          linhas.push(`⚠️ ${b("Horas abaixo da meta:")}`);
+          linhas.push(...desvios);
+        } else {
+          linhas.push(`✨ ${b("Nenhuma hora abaixo da meta!")}`);
+        }
+        linhas.push(sep);
+      }
+
+      if (par.qtd) {
+        linhas.push(`🛠 ${b(`Paradas (${par.qtd} · ${par.minutos} min · ~${par.perda} pçs):`)}`);
+        par.paradas.forEach((p) => {
+          const faixa = p.horaIdx !== null && blocos[p.horaIdx] ? blocos[p.horaIdx].label : "Turno todo";
+          const obs = p.obs ? ` — ${i(p.obs)}` : "";
+          linhas.push(`${item}${b(`${faixa}:`)} ${p.motivo} (${num(p.min)} min)${obs}`);
+        });
+      } else {
+        linhas.push(`🛠 ${b("Paradas:")} nenhuma registrada`);
+      }
+
+      linhas.push(sep);
+      linhas.push(wpp ? i("Gerado via App OEE Vacutainer") : "Gerado via App OEE Vacutainer");
+      return linhas.join("\n");
+    }
+
+    function assuntoEmail() {
+      const t = TURNOS[state.turno];
+      const dados = state.modo === "resumo" ? calcularResumo() : calcularDetalhado();
+      const diff = dados.produzido - dados.plano;
+      const status = diff >= 0 ? "META OK" : "ABAIXO DA META";
+      return `OEE Vacutainer · ${t.nome} · ${dataBR(state.data)} · ${state.tubo} · ` +
+             `${fmtNum(dados.produzido)} pçs (${status})`;
+    }
+
+    function enviarRelatorio() {
+      if (canalEnvio() === "email") {
+        const corpo = montarRelatorio("email");
+        const destino = (state.email || "").trim();
+        window.location.href =
+          `mailto:${encodeURIComponent(destino)}` +
+          `?subject=${encodeURIComponent(assuntoEmail())}` +
+          `&body=${encodeURIComponent(corpo)}`;
+        toast("Abrindo o e-mail 📧");
+      } else {
+        const msg = montarRelatorio("whatsapp");
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+    }
+
+    async function copiarRelatorio() {
+      const msg = montarRelatorio(canalEnvio() === "email" ? "email" : "whatsapp");
+      try {
+        await navigator.clipboard.writeText(msg);
+        toast("Relatório copiado ✅");
+      } catch (e) {
+        window.prompt("Copie o relatório:", msg);
+      }
+    }
+
+    function atualizarUIEnvio() {
+      const canal = canalEnvio();
+      const btn = $("#btn-enviar");
+      const email = canal === "email";
+
+      btn.textContent = email ? "📧 Encerrar Turno & Enviar E-mail" : "🏁 Encerrar Turno & Enviar WhatsApp";
+      btn.classList.toggle("btn-email", email);
+      btn.classList.toggle("btn-whatsapp", !email);
+
+      $("#wrap-email").hidden = !email;
+      $("#envio-hint").textContent = state.envio === "auto"
+        ? (email ? "Desktop detectado · relatório por e-mail" : "Celular detectado · mensagem de WhatsApp")
+        : (email ? "Envio fixado em e-mail" : "Envio fixado em WhatsApp");
+    }
+
+    function toast(texto) {
+      const el = $("#toast");
+      el.textContent = texto;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+    }
+
+    function limparTurno() {
+      if (!confirm(`Limpar todos os lançamentos e paradas do ${TURNOS[state.turno].nome}?`)) return;
+      state.turnos[state.turno] = turnoVazio();
+      salvar();
+      montarTabela();
+      atualizarTudo();
+      toast("Turno limpo 🔄");
+    }
+
+    /* =========================================================
+       EVENTOS / INIT
+       ========================================================= */
+    function bindEventos() {
+      $("#select-tubo").addEventListener("change", (e) => {
+        state.tubo = e.target.value;
+        salvar();
+        atualizarTudo();
+      });
+
+      $("#select-turno").addEventListener("change", (e) => {
+        state.turno = e.target.value;
+        salvar();
+        montarTabela();
+        atualizarTudo();
+      });
+
+      $("#input-data").addEventListener("change", (e) => {
+        state.data = e.target.value || hojeISO();
+        salvar();
+        atualizarTudo();
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => trocarAba(btn.dataset.tab));
+      });
+
+      $("#input-total-resumo").addEventListener("input", (e) => {
+        dadosTurno().total = e.target.value === "" ? "" : String(Math.max(0, parseInt(e.target.value, 10) || 0));
+        salvar();
+        atualizarCalculos();
+      });
+
+      $("#check-ate-agora").addEventListener("change", (e) => {
+        state.ateAgora = e.target.checked;
+        salvar();
+        atualizarCalculos();
+      });
+
+      document.querySelectorAll("[data-add-parada]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.addParada === "modal") adicionarParada(modalHoraIdx);
+          else adicionarParada(null);
+        });
+      });
+
+      $("#modal-fechar").addEventListener("click", fecharModal);
+      $("#modal-concluir").addEventListener("click", fecharModal);
+      $("#modal-backdrop").addEventListener("click", (e) => {
+        if (e.target === $("#modal-backdrop")) fecharModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalHoraIdx !== null) fecharModal();
+      });
+
+      $("#select-envio").addEventListener("change", (e) => {
+        state.envio = e.target.value;
+        salvar();
+        atualizarUIEnvio();
+      });
+
+      $("#input-email").addEventListener("input", (e) => {
+        state.email = e.target.value;
+        salvar();
+      });
+
+      window.addEventListener("resize", atualizarUIEnvio);
+
+      $("#btn-limpar").addEventListener("click", limparTurno);
+      $("#btn-copiar").addEventListener("click", copiarRelatorio);
+      $("#btn-enviar").addEventListener("click", enviarRelatorio);
+    }
+
+    function aplicarEstadoNosControles() {
+      $("#select-tubo").value = state.tubo;
+      $("#select-turno").value = state.turno;
+      $("#input-data").value = state.data;
+      $("#check-ate-agora").checked = state.ateAgora;
+      $("#select-envio").value = state.envio;
+      $("#input-email").value = state.email;
+    }
+
+    function init() {
+      carregar();
+      aplicarEstadoNosControles();
+      bindEventos();
+      montarTabela();
+      atualizarUIEnvio();
+      trocarAba(state.aba || "detalhado");
+      // Mantém o destaque da hora atual atualizado
+      setInterval(atualizarCalculos, 60000);
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
